@@ -1,0 +1,780 @@
+{
+ "fwheel": {
+  "offset": [
+   0.62,
+   -0.02,
+   0
+  ],
+  "delay": 0.1,
+  "parent": "steerIn",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Forged carbon wheels",
+  "anchor": [
+   0,
+   0.16,
+   0.06
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "explodedOnly": false
+ },
+ "fcalR": {
+  "offset": [
+   0.2,
+   0.06,
+   0.24
+  ],
+  "delay": 0.05,
+  "parent": "steerIn",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "M brake calipers",
+  "anchor": [
+   1.3288040539926866,
+   0.3628286224622343,
+   0.11
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "explodedOnly": false
+ },
+ "fcalL": {
+  "offset": [
+   0.2,
+   0.06,
+   -0.24
+  ],
+  "delay": 0.05,
+  "parent": "steerIn",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "rwheel": {
+  "offset": [
+   -0.6,
+   -0.02,
+   0
+  ],
+  "delay": 0.12,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "rcal": {
+  "offset": [
+   -0.38,
+   -0.14,
+   0.2
+  ],
+  "delay": 0.08,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "fork": {
+  "offset": [
+   0.3,
+   0.14,
+   0
+  ],
+  "delay": 0.22,
+  "parent": "steerIn",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Fully adjustable USD fork",
+  "anchor": [
+   1.2570261116720198,
+   0.7548312966697805,
+   0.14
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "explodedOnly": false
+ },
+ "fender": {
+  "offset": [
+   0.42,
+   0.42,
+   0
+  ],
+  "delay": 0.15,
+  "parent": "steerIn",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "nose": {
+  "offset": [
+   0.46,
+   0.34,
+   0
+  ],
+  "delay": 0,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "New 2025 front fairing",
+  "anchor": [
+   1.52,
+   0.9,
+   0.09
+  ],
+  "normal": [
+   1,
+   0.3,
+   0.3
+  ],
+  "explodedOnly": false
+ },
+ "screen": {
+  "offset": [
+   0.34,
+   0.62,
+   0
+  ],
+  "delay": 0.04,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "wingR": {
+  "offset": [
+   0.34,
+   0.06,
+   0.42
+  ],
+  "delay": 0.02,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "M Winglets 3.0, carbon",
+  "anchor": [
+   1.48,
+   0.6,
+   0.3
+  ],
+  "normal": [
+   0.3,
+   0,
+   1
+  ],
+  "explodedOnly": false
+ },
+ "wingL": {
+  "offset": [
+   0.34,
+   0.06,
+   -0.42
+  ],
+  "delay": 0.02,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "mirR": {
+  "offset": [
+   0.22,
+   0.42,
+   0.36
+  ],
+  "delay": 0.06,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "mirL": {
+  "offset": [
+   0.22,
+   0.42,
+   -0.36
+  ],
+  "delay": 0.06,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "dash": {
+  "offset": [
+   0.1,
+   0.5,
+   0
+  ],
+  "delay": 0.16,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "6.5-inch TFT dash",
+  "anchor": [
+   1.25,
+   1.08,
+   0
+  ],
+  "normal": [
+   -1,
+   1,
+   0
+  ],
+  "explodedOnly": false
+ },
+ "sideR": {
+  "offset": [
+   0.04,
+   -0.02,
+   0.54
+  ],
+  "delay": 0.08,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "sideL": {
+  "offset": [
+   0.04,
+   -0.02,
+   -0.54
+  ],
+  "delay": 0.08,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "lowR": {
+  "offset": [
+   0.12,
+   -0.16,
+   0.46
+  ],
+  "delay": 0.06,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "lowL": {
+  "offset": [
+   0.12,
+   -0.16,
+   -0.46
+  ],
+  "delay": 0.06,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "tcovR": {
+  "offset": [
+   -0.02,
+   0.18,
+   0.38
+  ],
+  "delay": 0.12,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "tcovL": {
+  "offset": [
+   -0.02,
+   0.18,
+   -0.38
+  ],
+  "delay": 0.12,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "belly": {
+  "offset": [
+   0.06,
+   -0.3,
+   0
+  ],
+  "delay": 0.1,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "tank": {
+  "offset": [
+   0,
+   0.52,
+   0
+  ],
+  "delay": 0.12,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Tank cover",
+  "anchor": [
+   0.8,
+   1.01,
+   0.08
+  ],
+  "normal": [
+   0,
+   1,
+   0.3
+  ],
+  "explodedOnly": false
+ },
+ "seat": {
+  "offset": [
+   -0.06,
+   0.4,
+   0
+  ],
+  "delay": 0.14,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "scovR": {
+  "offset": [
+   -0.04,
+   0.1,
+   0.36
+  ],
+  "delay": 0.16,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "scovL": {
+  "offset": [
+   -0.04,
+   0.1,
+   -0.36
+  ],
+  "delay": 0.16,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "tail": {
+  "offset": [
+   -0.34,
+   0.5,
+   0
+  ],
+  "delay": 0.1,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Tail unit",
+  "anchor": [
+   0.05,
+   1.01,
+   0.06
+  ],
+  "normal": [
+   0,
+   1,
+   0.4
+  ],
+  "explodedOnly": false
+ },
+ "plate": {
+  "offset": [
+   -0.62,
+   0.06,
+   0
+  ],
+  "delay": 0.12,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "hugger": {
+  "offset": [
+   -0.26,
+   0.3,
+   0
+  ],
+  "delay": 0.1,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "frame": {
+  "offset": [
+   0.04,
+   0.26,
+   0
+  ],
+  "delay": 0.3,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Aluminium bridge frame",
+  "anchor": [
+   0.8,
+   0.71,
+   0.19
+  ],
+  "normal": [
+   0,
+   0.4,
+   1
+  ],
+  "explodedOnly": true
+ },
+ "swing": {
+  "offset": [
+   -0.3,
+   -0.15,
+   0
+  ],
+  "delay": 0.22,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Swingarm",
+  "anchor": [
+   0.3,
+   0.4,
+   0.18
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "explodedOnly": true
+ },
+ "shock": {
+  "offset": [
+   -0.05,
+   0.12,
+   0.4
+  ],
+  "delay": 0.28,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Rear shock",
+  "anchor": [
+   0.5,
+   0.56,
+   0.06
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "explodedOnly": true
+ },
+ "subframe": {
+  "offset": [
+   -0.28,
+   0.26,
+   0
+  ],
+  "delay": 0.24,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "rsR": {
+  "offset": [
+   0.02,
+   -0.06,
+   0.36
+  ],
+  "delay": 0.2,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "rsL": {
+  "offset": [
+   0.02,
+   -0.06,
+   -0.36
+  ],
+  "delay": 0.2,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "chain": {
+  "offset": [
+   -0.24,
+   0,
+   -0.34
+  ],
+  "delay": 0.18,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "525 chain",
+  "anchor": [
+   0.36,
+   0.42,
+   -0.13
+  ],
+  "normal": [
+   0,
+   0,
+   -1
+  ],
+  "explodedOnly": true
+ },
+ "engine": {
+  "offset": [
+   0,
+   0,
+   0
+  ],
+  "delay": 0,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "999 cc ShiftCam inline-four",
+  "anchor": [
+   0.72,
+   0.46,
+   0.19
+  ],
+  "normal": [
+   0,
+   0,
+   1
+  ],
+  "explodedOnly": true
+ },
+ "rad": {
+  "offset": [
+   0.3,
+   0.05,
+   0
+  ],
+  "delay": 0.2,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Radiator and oil cooler",
+  "anchor": [
+   1.24,
+   0.66,
+   0.12
+  ],
+  "normal": [
+   1,
+   0,
+   0.4
+  ],
+  "explodedOnly": true
+ },
+ "airbox": {
+  "offset": [
+   0.06,
+   0.34,
+   0
+  ],
+  "delay": 0.22,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Airbox",
+  "anchor": [
+   0.97,
+   0.86,
+   0.12
+  ],
+  "normal": [
+   0,
+   1,
+   0.5
+  ],
+  "explodedOnly": true
+ },
+ "headers": {
+  "offset": [
+   0.1,
+   -0.2,
+   0
+  ],
+  "delay": 0.24,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Titanium headers",
+  "anchor": [
+   1.08,
+   0.3,
+   0.1
+  ],
+  "normal": [
+   1,
+   -0.2,
+   0.6
+  ],
+  "explodedOnly": true
+ },
+ "presil": {
+  "offset": [
+   -0.02,
+   -0.3,
+   0.02
+  ],
+  "delay": 0.2,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ]
+ },
+ "can": {
+  "offset": [
+   -0.36,
+   0.04,
+   0.42
+  ],
+  "delay": 0.14,
+  "parent": "BIKE",
+  "origin": [
+   0,
+   0,
+   0
+  ],
+  "label": "Titanium silencer",
+  "anchor": [
+   0.12,
+   0.55,
+   0.27
+  ],
+  "normal": [
+   0,
+   0.3,
+   1
+  ],
+  "explodedOnly": false
+ }
+}
