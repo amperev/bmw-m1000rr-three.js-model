@@ -10,12 +10,12 @@ in the existing viewer. **No viewer feature may be lost.** Done means every item
 sections 2–6 still works, checked in headless Chromium.
 
 ### Direction (decided 2026-12-15, user request)
-The deliverable is now a **static `<model-viewer>` site in `public/`** hosted on Vercel (configurator style, like
-BMW's own), not the three.js viewer. The three.js build in `src/` stays as the geometry source and must keep working.
+The deliverable is now a **static `<model-viewer>` site in `public/`**, opened locally with `python3 serve.py`
+(configurator style, like BMW's own; not hosted: Vercel was dropped on 2026-12-15 at the user's request), not the three.js viewer. The three.js build in `src/` stays as the geometry source and must keep working.
 See README "The asset pipeline". Status after the first session:
 - Done: `build.sh` pipeline (traced JS geometry → headless bpy 5.3 → glTF-Transform), `public/` site with liveries
   (KHR_materials_variants), baked Explode clip + Spread slider, 6 camera presets, auto-rotate, hotspots that follow
-  the explode, `vercel.json`, Playwright test `tools/test_site.js` (desktop + mobile, zero errors), Cycles CPU renders.
+  the explode, Playwright test `tools/test_site.js` (desktop + mobile, zero errors), Cycles CPU renders.
 - Session 2: model-viewer self-hosted in `public/vendor/` (no runtime CDN for the viewer); native bpy modules
   `blender/lib.py`, `engine_exhaust.py` (headers, presil, can, engine) and `wheels_brakes.py` (fwheel, rwheel) replace
   the imported meshes. Silhouette IoU from Blender masks (`--mask`, Cycles; Workbench/EEVEE need a GPU): 0.8424 imported
@@ -83,7 +83,7 @@ See README "The asset pipeline". Status after the first session:
 
 ## Commands
 ```bash
-python3 -m http.server 8000                          # view
+python3 serve.py                                     # open the configurator (public/); --three for the three.js viewer
 cd tools && npm install                              # three 0.160.0 + playwright
 bash refs/fetch_refs.sh                              # reference photos (local only)
 node tools/capture.js ortho review/current           # also: photo, mask, views, explode

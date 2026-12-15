@@ -1,8 +1,21 @@
 # BMW M 1000 RR (2025): 3D configurator
 
 A fan-made, configurator-style 3D model of the 2025 BMW M 1000 RR. The site in `public/` is plain static
-HTML + Google's `<model-viewer>` (no build step, no three.js code of our own) and deploys as-is to Vercel,
-GitHub Pages or Cloudflare Pages.
+HTML + Google's `<model-viewer>` (no build step, no three.js code of our own) and runs locally.
+
+## Open it locally
+
+```bash
+python3 serve.py
+```
+
+(Windows: `py serve.py`.) It serves `public/` at http://127.0.0.1:8000 (the next free port if that one is taken) and
+opens your browser; stop it with Ctrl+C. Python 3 standard library only: nothing to install, no internet needed, as the
+viewer, decoder and model are all in `public/`. Options: `--port 9000`, `--no-browser`, `--three` (the original three.js
+viewer from the repo root).
+
+Opening `public/index.html` by double-click does not work: browsers block a `file://` page from loading the model,
+so the page then shows the command above. Any static server pointed at `public/` works as well.
 
 **Not affiliated with BMW.** Logos, sponsor text and race numbers are left off on purpose.
 
@@ -10,15 +23,13 @@ GitHub Pages or Cloudflare Pages.
 
 | File | Contents |
 |------|----------|
-| `public/index.html` | Page, `<model-viewer>` (4.4.0 from jsDelivr), hotspots, control dock, spec grid |
+| `public/index.html` | Page, `<model-viewer>` (4.4.0, self-hosted in `public/vendor/`), hotspots, control dock, spec grid |
 | `public/app.js` | Liveries (`variantName`), Explode toggle + Spread slider scrubbing the baked `Explode` clip, camera presets, auto-rotate, hotspots that travel with their assemblies |
 | `public/style.css` | Dark studio styling; ≥44 px controls, `aria-pressed`, focus rings, reduced motion, mobile layout under 700 px |
 | `public/m1000rr.glb` | The model: Draco geometry, WebP textures, `KHR_materials_variants` ("Light white", "Blackstorm"), animation "Explode" (60 frames @ 24 fps) |
 | `public/parts.json` | Per-assembly explode offset, delay, origin and label anchor/normal (hotspot positions) |
 | `public/draco/` | Self-hosted Draco decoder so the model never depends on gstatic |
 
-Deploy: import the repo in Vercel; `vercel.json` sets `public/` as the output directory with no build.
-Local preview: `cd public && python3 -m http.server 8000`.
 
 ## The asset pipeline (`build.sh`)
 
@@ -71,10 +82,10 @@ Debug renders: `--hide lowR,sideR --cam "px,py,pz,tx,ty,tz,lens" --render dir --
 ES modules need an HTTP server:
 
 ```bash
-python3 -m http.server 8000
+python3 serve.py --three
 ```
 
-then open http://localhost:8000. Controls: orbit/zoom, view presets, Light White / Blackstorm liveries,
+It opens the three.js viewer (the repo root's `index.html`; it loads three.js from jsDelivr, so it needs internet). Controls: orbit/zoom, view presets, Light White / Blackstorm liveries,
 lights, steering, Explode/Assemble with a Spread slider and part labels.
 
 ## Layout

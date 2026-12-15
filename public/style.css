@@ -32,7 +32,7 @@ model-viewer:focus-visible { outline: 2px solid var(--lb); outline-offset: -4px;
 model-viewer.ready .loader { display: none; }
 @keyframes load { from { translate: -100% 0; } to { translate: 260% 0; } }
 .status { position: absolute; left: 50%; top: 50%; translate: -50% -50%; margin: 0; color: var(--mute); font-size: 15px; letter-spacing: .04em; }
-.status.err { color: #ff8a80; }
+.status.err { color: #ff8a80; width: min(88vw, 460px); text-align: center; line-height: 1.5; letter-spacing: 0; white-space: pre-wrap; }
 
 /* hotspots */
 .hotspot { --c: var(--lb); display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer;

@@ -145,7 +145,18 @@ hotspots.forEach(h => h.addEventListener('click', () => h.classList.toggle('open
 
 /* ---------- load ---------- */
 mv.addEventListener('progress', (e) => { statusEl.textContent = `Loading the model… ${Math.round(e.detail.totalProgress * 100)}%`; });
-mv.addEventListener('error', () => { statusEl.textContent = 'The 3D model could not load. Check your connection and reload.'; statusEl.classList.add('err'); });
+// opened straight from disk: browsers block the model, part data and decoder over file://, so say how to open it
+const fromDisk = location.protocol === 'file:';
+const diskHelp = () => {
+  statusEl.textContent = 'This page was opened as a file, so the browser blocks the 3D model. In the project folder run  python3 serve.py  (Windows: py serve.py) and use the link it opens.';
+  statusEl.classList.add('err');
+};
+if (fromDisk) diskHelp();
+mv.addEventListener('error', () => {
+  if (fromDisk) return diskHelp();
+  statusEl.textContent = 'The 3D model could not load. Reload the page; if you serve it yourself, check that m1000rr.glb is in the same folder.';
+  statusEl.classList.add('err');
+});
 mv.addEventListener('load', async () => {
   try { parts = await (await fetch('parts.json')).json(); } catch { parts = {}; }
   for (const h of hotspots) {
@@ -161,7 +172,7 @@ mv.addEventListener('load', async () => {
 });
 // if the viewer library never registers (blocked script, very old browser), say so instead of a blank stage
 setTimeout(() => {
-  if (!customElements.get('model-viewer') && document.getElementById('status')) {
+  if (!fromDisk && !customElements.get('model-viewer') && document.getElementById('status')) {
     statusEl.textContent = 'The 3D viewer could not start in this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.';
     statusEl.classList.add('err');
   }
