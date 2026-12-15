@@ -50,3 +50,20 @@ Still open, by size of the remaining red/blue areas:
 2. Shock linkage and rearset hanger area (x 0.42 → 0.62, y 0.25 → 0.42) is busier in the photo than in the model.
 3. Cockpit gap behind the screen (x 1.30 → 1.37, y 0.85 → 1.0): the photo shows fork caps, reservoir and inner trim more solidly.
 4. Wheel spokes do not line up with the photo because the wheel's rotation is arbitrary (not a shape error).
+
+
+## Native Blender parts (session 2)
+
+Masks rendered by `blender/build_and_export.py --mask` (Cycles, P90572599 framing), compared with `tools/mask_diff.py`.
+
+| Build | IoU | Notes |
+|-------|-----|-------|
+| Imported procedural model (`--native none`) | 0.8424 | matches the three.js figure (0.842) |
+| + native exhaust and wheels, first pass | 0.8413 | spokes ~12 mm narrow (Bevel cuts in), pre-silencer Sub-D shrank, upper chamber too low |
+| spokes pre-inflated 5.8 mm, box creases 1.0 at the floor and ends, upper chamber to y 0.278, floor to 0.121 | 0.8436 | pre-silencer now covers the photo's box and chamber better than before |
+| + native engine, slab outlines pre-inflated by 0.85 x bevel | **0.8438** | remaining losses are 1–2 px rings at the front tyre edge |
+
+`tools/silhouette.py` (the project's reference tool, photo resolution): imported **0.843** → native **0.845**.
+Silhouette diff: `review/blender/silhouette-native.png`.
+
+Fixed on the way: rear brake hose ran along the floor (src/wheels.js), now under the swingarm.

@@ -34,6 +34,15 @@ src/*.js (traced procedural geometry) --tools/export_glb.js--> build/raw/raw.glb
    `materials.py` (Coat/Transmission, vertex colours), mesh join per assembly (411 → 132 primitives),
    `explode.py` (bakes the 60-frame Explode animation), glTF export, `render.py` (Cycles CPU + OpenImageDenoise,
    24 samples: `side.png`, `front.png`, `three_quarter.png`, `engine_exhaust_closeup.png` in `review/blender/`).
+   Native modules then replace imported assemblies by part name (`lib.replace_part`), built from Blender
+   primitives the project rules allow: Bezier curves with per-point radius and round bevel (sweeps), `bmesh` spin
+   (lathes, 6-step spins for hex nuts and bolts), Sub-D cages with edge creases (lofts), Bevel and Boolean modifiers:
+   - `blender/engine_exhaust.py`: 4-2-1 titanium headers with heat tint, collector, catalyst, pre-silencer box,
+     link pipe, hex silencer with carbon cap (`headers`, `presil`, `can`); engine castings, ShiftCam cover with coil
+     caps, fins, covers and throttle bodies (`engine`)
+   - `blender/wheels_brakes.py`: tyres, carbon rims, split 5-spoke carbon spokes, Boolean-drilled 320/220 mm discs,
+     carriers, bobbins, sprocket (`fwheel`, `rwheel`)
+   - `blender/lib.py`: the shared modelling kit. `--native none` builds the pure imported model for comparison.
 3. `tools/finalize.mjs` adds the livery variants, converts textures to WebP and Draco-compresses (64 MB → ~2.8 MB).
 
 ```bash
@@ -41,7 +50,12 @@ pip install bpy==5.3.1          # Python 3.13; or apt/official Blender >= 4.2
 (cd tools && npm install --legacy-peer-deps)
 bash build.sh                    # RENDER=1 bash build.sh for the Cycles renders
 node tools/test_site.js review/site   # Playwright: desktop + mobile, zero console errors
+# silhouette check against the studio side photo (bash refs/fetch_refs.sh first; photos stay local)
+python3 blender/build_and_export.py -- --no-export --mask review/blender/mask-native.png
+python3 tools/silhouette.py refs/photos/side-right-1600.jpg review/blender/mask-native.png review/blender/silhouette-native.png
+python3 tools/mask_diff.py refs/photos/side-right-1600.jpg review/blender/mask-none.png review/blender/mask-native.png
 ```
+Debug renders: `--hide lowR,sideR --cam "px,py,pz,tx,ty,tz,lens" --render dir --samples 8` (glTF world coordinates).
 
 ---
 

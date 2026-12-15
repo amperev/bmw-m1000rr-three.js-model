@@ -68,7 +68,7 @@ def shot(path, cam, w=1280, h=800):
     print('rendered', path)
 
 
-def standard_set(outdir, samples=24, w=1280, h=800):
+def standard_set(outdir, samples=24, w=1280, h=800, views=None):
     setup(samples)
     fov30 = 0.5 * 24 / math.tan(math.radians(15))   # viewer camera is fov 30 (vertical); 24 mm sensor height equivalent
     shots = {
@@ -82,5 +82,30 @@ def standard_set(outdir, samples=24, w=1280, h=800):
     for cam in shots.values():
         cam.data.sensor_fit = 'VERTICAL'; cam.data.sensor_height = 24
     for name, cam in shots.items():
+        if views and name not in views:
+            continue
         ww, hh = (w, int(w * 0.6)) if name in ('side',) else (int(h * 0.9), h) if name == 'front' else (w, h)
         shot(f'{outdir}/{name}.png', cam, ww, hh)
+
+
+def mask(path, box=(-1.222, 1.287, 1.470, -0.304), size=(1414, 1000)):
+    """Black-on-white orthographic silhouette framed exactly like press photo P90572599
+    (refs/MEASUREMENTS.md), for tools/silhouette.py. World coords: BIKE root already at x = -0.72."""
+    sc = bpy.context.scene
+    # Cycles (Workbench/EEVEE need a GPU context this container lacks): black override material on a white world
+    sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 1; sc.cycles.use_denoising = False
+    sc.render.filter_size = 0.01
+    sc.view_settings.view_transform = 'Standard'; sc.view_settings.look = 'None'
+    w = bpy.data.worlds.new('white'); w.use_nodes = True; sc.world = w
+    bg = w.node_tree.nodes['Background']; bg.inputs['Color'].default_value = (1, 1, 1, 1); bg.inputs['Strength'].default_value = 1
+    blk = bpy.data.materials.new('maskBlack'); blk.use_nodes = True
+    nt = blk.node_tree; nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (0, 0, 0, 1)
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], out.inputs['Surface'])
+    bpy.context.view_layer.material_override = blk
+    sc.render.film_transparent = False
+    l, r, t, b = box
+    cam = camera('cam_mask', ((l + r) / 2, (t + b) / 2, 6.0), ((l + r) / 2, (t + b) / 2, 0.0), ortho=r - l)
+    cam.data.sensor_fit = 'HORIZONTAL'
+    sc.render.resolution_percentage = 100
+    shot(path, cam, *size)

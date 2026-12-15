@@ -127,14 +127,18 @@ function facing() {
 }
 // overlap avoidance: earlier hotspots in the markup win; a tag that collides with a shown one is hidden
 function declutter() {
-  const shown = [];
-  for (const h of hotspots) {
-    h.classList.remove('clash');
-    if (h.classList.contains('away') || h.classList.contains('off')) continue;
-    const r = h.getBoundingClientRect();
-    if (shown.some(q => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2)) h.classList.add('clash');
-    else shown.push(r);
-  }
+  // measure everything first, then change classes only where the result changed: toggling a class off and
+  // on within one frame would restart the fade and keep a clashing tag visible
+  const shown = [], rects = hotspots.map(h => h.getBoundingClientRect());
+  hotspots.forEach((h, i) => {
+    let clash = false;
+    if (!h.classList.contains('away') && !h.classList.contains('off')) {
+      const r = rects[i];
+      clash = shown.some(q => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2);
+      if (!clash) shown.push(r);
+    }
+    if (h.classList.contains('clash') !== clash) h.classList.toggle('clash', clash);
+  });
 }
 mv.addEventListener('camera-change', facing);
 hotspots.forEach(h => h.addEventListener('click', () => h.classList.toggle('open')));
