@@ -11,7 +11,7 @@ import bpy
 import materials, explode, render
 import engine_exhaust, wheels_brakes, front, fairings
 
-NATIVE = {'exhaust': engine_exhaust.build, 'engine': engine_exhaust.build_engine, 'wheels': wheels_brakes.build, 'front': front.build, 'nose': fairings.build_nose}   # native bpy modules, each replaces the imported meshes of its parts
+NATIVE = {'exhaust': engine_exhaust.build, 'engine': engine_exhaust.build_engine, 'wheels': wheels_brakes.build, 'front': front.build, 'nose': fairings.build_nose, 'panels': fairings.build_panels}   # native bpy modules, each replaces the imported meshes of its parts
 
 
 def args():

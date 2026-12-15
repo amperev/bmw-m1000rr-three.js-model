@@ -283,6 +283,27 @@ def _tessellate(bm, maxL=0.011, it=8):
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
 
 
+def skin(name, outline, W, sd, material, r=0.02, holes=(), hr=0.012, depth=0.003, bev=0.0035, crease=36):
+    """Side-view (x, y) outline extruded and bent onto its own surface z = sd * W(x, y) (src/geom.js skin)."""
+    outer = fillet(outline, r)
+    if area(outer) < 0:
+        outer = outer[::-1]
+    loops = [outer] + [fillet(h, hr) for h in holes]
+    layers = [(bev * 0.8 * math.sin(t * math.pi / 2), -bev * math.cos(t * math.pi / 2) + bev) for t in (0, 0.5, 1)]
+    layers += [(bev * 0.8 * math.sin(t * math.pi / 2), depth + bev + bev * math.cos(t * math.pi / 2)) for t in (1, 0.5, 0)]
+    bm = bmesh.new()
+    _prism(bm, loops, layers)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    hs = depth + 2 * bev
+    for v in bm.verts:
+        x, y, h = v.co
+        v.co = lib.gl((x, y, sd * (W(x, y) + h - hs)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = lib.from_bmesh(name, bm, material)
+    lib.set_uv(ob, lib.uv_side())
+    return lib.smooth(ob, crease)
+
+
 def pskin(name, outline, material, r=0.012, holes=(), hr=0.006, depth=0.0025, bev=0.0028, off=0.0, crease=34, maxL=0.011,
           color=True, uv=True):
     """Panel drawn in (s, y): Bezier-filleted outline (+ holes), extruded with a rounded bevel, tessellated,

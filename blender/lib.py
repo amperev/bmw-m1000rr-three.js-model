@@ -242,7 +242,7 @@ def replace_part(part, objs):
     return ob
 
 
-def se_loft(name, stations, material, seg=40, ring=40, caps=True):
+def se_loft(name, stations, material, seg=40, ring=40, caps=True, a0=0.0, a1=math.tau, planar_uv=False, xform=None):
     """Superellipse loft (src/geom.js loft): stations (x, y_bottom, y_top, half_width_bottom, half_width_top,
     exponent, z_centre) along x, Catmull-Rom resampled. A section lofted along a curve, not a primitive."""
     S = [list(s) + [2.5, 0.0][len(s) - 5:] if len(s) < 7 else list(s) for s in stations]
@@ -253,18 +253,35 @@ def se_loft(name, stations, material, seg=40, ring=40, caps=True):
         a, b, c, d = S[max(k - 1, 0)], S[k], S[k + 1], S[min(k + 2, m)]
         R.append([0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t ** 3) for j in range(7)])
     bm = bmesh.new(); rings = []
+    full = abs(a1 - a0 - math.tau) < 1e-6
+    cols = ring if full else ring + 1
     for x, yb, yt, wb, wt, n, zc in R:
         ym, hh, e = (yb + yt) / 2, (yt - yb) / 2, 2 / n
         rr = []
-        for j in range(ring):
-            a = j / ring * math.tau; c, s = math.cos(a), math.sin(a)
+        for j in range(cols):
+            a = a0 + (a1 - a0) * j / ring; c, s = math.cos(a), math.sin(a)
             u = math.copysign(abs(c) ** e, c); v = math.copysign(abs(s) ** e, s)
-            rr.append(bm.verts.new(gl((x, ym + v * hh, zc + u * (wb + (wt - wb) * (v + 1) / 2)))))
+            p = (x, ym + v * hh, zc + u * (wb + (wt - wb) * (v + 1) / 2))
+            rr.append(bm.verts.new(gl(xform(p) if xform else p)))
         rings.append(rr)
     for A, B in zip(rings, rings[1:]):
         for j in range(ring):
-            bm.faces.new((A[j], A[(j + 1) % ring], B[(j + 1) % ring], B[j]))
-    if caps:
+            bm.faces.new((A[j], A[(j + 1) % cols], B[(j + 1) % cols], B[j]))
+    if caps and full:
         bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return smooth(from_bmesh(name, bm, material), 50)
+    ob = smooth(from_bmesh(name, bm, material), 50)
+    if planar_uv:
+        set_uv(ob, uv_side())
+    return ob
+
+
+X0, X1, Y0, Y1 = -0.45, 1.70, 0.0, 1.25          # side-view texture space (src/core.js), tank/tail livery
+
+
+def uv_side():
+    """Planar side-view UVs (src/geom.js puv) in Blender's V convention (glTF v -> 1 - v)."""
+    def f(co, n):
+        x, y = co.x, co.z                        # Blender (x, -z, y): glTF y is Blender z
+        return ((x - X0) / (X1 - X0), 1 - (y - Y0) / (Y1 - Y0))
+    return f
