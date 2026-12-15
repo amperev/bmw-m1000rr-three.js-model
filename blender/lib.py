@@ -240,3 +240,31 @@ def replace_part(part, objs):
     # so the mesh goes in with an identity local transform
     ob.parent = empty; ob.matrix_parent_inverse.identity(); ob.matrix_basis = Matrix.Identity(4)
     return ob
+
+
+def se_loft(name, stations, material, seg=40, ring=40, caps=True):
+    """Superellipse loft (src/geom.js loft): stations (x, y_bottom, y_top, half_width_bottom, half_width_top,
+    exponent, z_centre) along x, Catmull-Rom resampled. A section lofted along a curve, not a primitive."""
+    S = [list(s) + [2.5, 0.0][len(s) - 5:] if len(s) < 7 else list(s) for s in stations]
+    m = len(S) - 1
+    R = []
+    for i in range(seg):
+        u = i / (seg - 1) * m; k = min(int(u), m - 1); t = u - k
+        a, b, c, d = S[max(k - 1, 0)], S[k], S[k + 1], S[min(k + 2, m)]
+        R.append([0.5 * (2 * b[j] + (-a[j] + c[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (-a[j] + 3 * b[j] - 3 * c[j] + d[j]) * t ** 3) for j in range(7)])
+    bm = bmesh.new(); rings = []
+    for x, yb, yt, wb, wt, n, zc in R:
+        ym, hh, e = (yb + yt) / 2, (yt - yb) / 2, 2 / n
+        rr = []
+        for j in range(ring):
+            a = j / ring * math.tau; c, s = math.cos(a), math.sin(a)
+            u = math.copysign(abs(c) ** e, c); v = math.copysign(abs(s) ** e, s)
+            rr.append(bm.verts.new(gl((x, ym + v * hh, zc + u * (wb + (wt - wb) * (v + 1) / 2)))))
+        rings.append(rr)
+    for A, B in zip(rings, rings[1:]):
+        for j in range(ring):
+            bm.faces.new((A[j], A[(j + 1) % ring], B[(j + 1) % ring], B[j]))
+    if caps:
+        bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return smooth(from_bmesh(name, bm, material), 50)
