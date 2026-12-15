@@ -133,7 +133,8 @@ export function buildWheels(ctx, steerIn) {
     const g2 = caliperGeo(0.072, 0.116, 0.4, 0.012); g2.translate(0, 0, 0.082); add(g2, M.blue, c);
     add(bridge(0.112, 0.124, 0.03, 0.34, 0.102), M.blue, c);
     add(slab([[0.03, -0.035], [0.11, -0.02], [0.115, 0.03], [0.04, 0.03]], 0.13, 0.008, { r: 0.01 }), M.dark, c);
-    pipe([[0.1, 0.0, 0.125], [0.2, 0.06, 0.15], [0.42, 0.12, 0.16]], 0.004, M.rubber, RCAL, 24);
+    // hose from the caliper forward under the swingarm to the rear master cylinder (was routed along the floor)
+    pipe([[0.035, 0.225, 0.125], [0.2, 0.285, 0.15], [0.42, 0.33, 0.16]], 0.004, M.rubber, RCAL, 24);
   }
   return { FWH, RWH };
 }

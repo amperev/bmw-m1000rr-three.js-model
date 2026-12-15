@@ -1,0 +1,11 @@
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const doc = await io.read(process.argv[2]); const r = doc.getRoot();
+console.log('ext', r.listExtensionsUsed().map(e => e.extensionName));
+console.log('anims', r.listAnimations().map(a => [a.getName(), a.listChannels().length, a.listSamplers()[0]?.getInput().getMax([])]));
+console.log('mats', r.listMaterials().length, r.listMaterials().map(m => m.getName()).join(' '));
+const scene = r.listScenes()[0]; const pr = (n, d) => { if (d < 3) { console.log(' '.repeat(d * 2) + n.getName(), JSON.stringify(n.getExtras()).slice(0, 80), n.getTranslation().map(v => +v.toFixed(3))); n.listChildren().forEach(c => pr(c, d + 1)); } };
+scene.listChildren().forEach(n => pr(n, 0));
+let col = 0, prims = 0; r.listMeshes().forEach(m => m.listPrimitives().forEach(p => { prims++; if (p.getAttribute('COLOR_0')) col++; }));
+console.log('prims', prims, 'with COLOR_0', col, 'textures', r.listTextures().map(t => t.getName() + ':' + t.getMimeType() + ':' + (t.getImage()?.byteLength / 1e3 | 0) + 'k').join(' '));

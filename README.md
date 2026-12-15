@@ -1,9 +1,51 @@
-# BMW M 1000 RR (2025) in three.js
+# BMW M 1000 RR (2025): 3D configurator
 
-A procedural, fan-made three.js model of the 2025 BMW M 1000 RR with an animated exploded view.
-Nothing is downloaded but three.js itself: every part is generated in the browser.
+A fan-made, configurator-style 3D model of the 2025 BMW M 1000 RR. The site in `public/` is plain static
+HTML + Google's `<model-viewer>` (no build step, no three.js code of our own) and deploys as-is to Vercel,
+GitHub Pages or Cloudflare Pages.
 
 **Not affiliated with BMW.** Logos, sponsor text and race numbers are left off on purpose.
+
+## The website (`public/`)
+
+| File | Contents |
+|------|----------|
+| `public/index.html` | Page, `<model-viewer>` (4.4.0 from jsDelivr), hotspots, control dock, spec grid |
+| `public/app.js` | Liveries (`variantName`), Explode toggle + Spread slider scrubbing the baked `Explode` clip, camera presets, auto-rotate, hotspots that travel with their assemblies |
+| `public/style.css` | Dark studio styling; ≥44 px controls, `aria-pressed`, focus rings, reduced motion, mobile layout under 700 px |
+| `public/m1000rr.glb` | The model: Draco geometry, WebP textures, `KHR_materials_variants` ("Light white", "Blackstorm"), animation "Explode" (60 frames @ 24 fps) |
+| `public/parts.json` | Per-assembly explode offset, delay, origin and label anchor/normal (hotspot positions) |
+| `public/draco/` | Self-hosted Draco decoder so the model never depends on gstatic |
+
+Deploy: import the repo in Vercel; `vercel.json` sets `public/` as the output directory with no build.
+Local preview: `cd public && python3 -m http.server 8000`.
+
+## The asset pipeline (`build.sh`)
+
+```
+src/*.js (traced procedural geometry) --tools/export_glb.js--> build/raw/raw.glb + parts.json + livery PNGs
+   --blender/build_and_export.py (headless bpy 5.3)--> build/m1000rr_blender.glb  (+ Cycles renders)
+   --tools/finalize.mjs (glTF-Transform)--> public/m1000rr.glb + public/parts.json
+```
+
+1. `tools/export_glb.js` builds the photo-traced model in headless Chromium and exports it with `GLTFExporter`
+   (one node per exploded assembly, material names = keys of `M`, explode metadata as extras).
+2. `blender/` (run with `blender --background --factory-startup --python` or the `bpy` wheel):
+   `materials.py` (Coat/Transmission, vertex colours), mesh join per assembly (411 → 132 primitives),
+   `explode.py` (bakes the 60-frame Explode animation), glTF export, `render.py` (Cycles CPU + OpenImageDenoise,
+   24 samples: `side.png`, `front.png`, `three_quarter.png`, `engine_exhaust_closeup.png` in `review/blender/`).
+3. `tools/finalize.mjs` adds the livery variants, converts textures to WebP and Draco-compresses (64 MB → ~2.8 MB).
+
+```bash
+pip install bpy==5.3.1          # Python 3.13; or apt/official Blender >= 4.2
+(cd tools && npm install --legacy-peer-deps)
+bash build.sh                    # RENDER=1 bash build.sh for the Cycles renders
+node tools/test_site.js review/site   # Playwright: desktop + mobile, zero console errors
+```
+
+---
+
+# Legacy: the procedural three.js viewer (repo root)
 
 ## Run it
 

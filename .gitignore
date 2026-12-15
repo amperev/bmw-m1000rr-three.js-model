@@ -3,3 +3,7 @@ tools/node_modules
 # BMW press photos are downloaded locally by refs/fetch_refs.sh and not redistributed
 refs/photos/
 review/**/compare-*.jpg
+build/
+*.blend
+*.blend1
+__pycache__/

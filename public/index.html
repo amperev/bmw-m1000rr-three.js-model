@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>M 1000 RR · 3D configurator (fan-made)</title>
+  <meta name="description" content="Fan-made interactive 3D model of the 2025 BMW M 1000 RR: liveries, exploded view, camera presets and component hotspots. Not affiliated with BMW.">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="m1000rr.glb" as="fetch" type="model/gltf-binary" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script>self.ModelViewerElement = { dracoDecoderLocation: new URL('draco/', location.href).href };</script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mbar" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="name">M&nbsp;1000&nbsp;RR</span>
+      <span class="year">2025 · fan-made 3D model</span>
+    </div>
+    <span class="note">Not affiliated with BMW</span>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="3D model of the M 1000 RR">
+      <model-viewer id="mv" src="m1000rr.glb" alt="3D model of a 2025 BMW M 1000 RR superbike"
+        camera-controls touch-action="pan-y" interaction-prompt="none"
+        environment-image="neutral" tone-mapping="aces" exposure="1.0"
+        shadow-intensity="1" shadow-softness="0.85"
+        field-of-view="30deg" min-field-of-view="12deg" max-field-of-view="40deg"
+        camera-orbit="42deg 72deg 4.1m" camera-target="0.03m 0.55m 0m"
+        min-camera-orbit="auto 0deg 0.9m" max-camera-orbit="auto 89deg 12m"
+        interpolation-decay="120" auto-rotate auto-rotate-delay="0" rotation-per-second="14deg"
+        animation-name="Explode" variant-name="Light white">
+
+        <!-- hotspots: data-part ties each one to an exploded assembly so it travels with it -->
+        <button class="hotspot" slot="hotspot-engine" data-part="engine" data-position="0 0 0" data-normal="0 0 1"><span>999&nbsp;cc ShiftCam inline-four</span></button>
+        <button class="hotspot" slot="hotspot-presil" data-part="presil" data-anchor="0.52 0.16 0.12" data-normal="0 -0.3 1"><span>Pre-silencer &amp; catalyst</span></button>
+        <button class="hotspot" slot="hotspot-wing" data-part="wingR" data-position="0 0 0" data-normal="0 0 1"><span>M Winglets, carbon</span></button>
+        <button class="hotspot" slot="hotspot-cal" data-part="fcalR" data-position="0 0 0" data-normal="0 0 1"><span>M brake calipers</span></button>
+        <button class="hotspot" slot="hotspot-can" data-part="can" data-position="0 0 0" data-normal="0 0 1"><span>Titanium silencer</span></button>
+        <button class="hotspot" slot="hotspot-fork" data-part="fork" data-position="0 0 0" data-normal="0 0 1"><span>45&nbsp;mm USD fork</span></button>
+        <button class="hotspot" slot="hotspot-dash" data-part="dash" data-position="0 0 0" data-normal="0 0 1"><span>6.5-inch TFT dash</span></button>
+        <button class="hotspot ex" slot="hotspot-frame" data-part="frame" data-position="0 0 0" data-normal="0 0 1"><span>Aluminium bridge frame</span></button>
+        <button class="hotspot ex" slot="hotspot-swing" data-part="swing" data-position="0 0 0" data-normal="0 0 1"><span>Swingarm</span></button>
+        <button class="hotspot ex" slot="hotspot-headers" data-part="headers" data-position="0 0 0" data-normal="0 0 1"><span>Titanium headers</span></button>
+
+        <div class="loader" slot="progress-bar" aria-hidden="true"><i></i></div>
+        <p id="status" class="status" role="status">Loading the model…</p>
+      </model-viewer>
+
+      <div class="dock" role="group" aria-label="Viewer controls">
+        <div class="row">
+          <fieldset class="grp liv">
+            <legend>Livery</legend>
+            <button type="button" data-variant="Light white" aria-pressed="true"><i class="sw sw-white" aria-hidden="true"></i>Light white</button>
+            <button type="button" data-variant="Blackstorm" aria-pressed="false"><i class="sw sw-black" aria-hidden="true"></i>Blackstorm</button>
+          </fieldset>
+          <fieldset class="grp views">
+            <legend>View</legend>
+            <button type="button" data-view="front34" aria-pressed="true">Front 3/4</button>
+            <button type="button" data-view="side" aria-pressed="false">Side</button>
+            <button type="button" data-view="rear34" aria-pressed="false">Rear 3/4</button>
+            <button type="button" data-view="front" aria-pressed="false">Front</button>
+            <button type="button" data-view="top" aria-pressed="false">Top</button>
+            <button type="button" data-view="cockpit" aria-pressed="false">Cockpit</button>
+          </fieldset>
+        </div>
+        <div class="row">
+          <fieldset class="grp ex">
+            <legend>Exploded view</legend>
+            <button type="button" id="explode" aria-pressed="false">Explode</button>
+            <label class="spread"><span>Spread</span>
+              <input id="spread" type="range" min="0" max="100" step="1" value="0" aria-label="Exploded view spread, percent">
+              <output id="spreadOut" for="spread">0%</output>
+            </label>
+          </fieldset>
+          <fieldset class="grp tog">
+            <legend>Display</legend>
+            <button type="button" id="spin" aria-pressed="true">Auto-rotate</button>
+            <button type="button" id="hot" aria-pressed="true">Hotspots</button>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs" aria-labelledby="specs-h">
+      <h2 id="specs-h">Technical data <small>(published 2025 figures)</small></h2>
+      <dl>
+        <div><dt>Power</dt><dd>218 hp <small>160 kW @ 14,500 rpm</small></dd></div>
+        <div><dt>Engine</dt><dd>999 cc <small>ShiftCam inline-four</small></dd></div>
+        <div><dt>Top speed</dt><dd>314 km/h</dd></div>
+        <div><dt>Wheelbase</dt><dd>1,458 mm</dd></div>
+        <div><dt>Steering head</dt><dd>66.3° <small>100.8 mm trail</small></dd></div>
+        <div><dt>Seat height</dt><dd>832 mm</dd></div>
+        <div><dt>Tyres</dt><dd>120/70 ZR17 <small>200/55 ZR17</small></dd></div>
+        <div><dt>Weight</dt><dd>≈ 193 kg <small>DIN, ready to ride</small></dd></div>
+      </dl>
+      <p class="fine">Fan-made 3D model built procedurally from published dimensions and traced side-view outlines, processed in headless Blender.
+        The exploded layout is illustrative. No logos, lettering or race numbers are reproduced. <strong>Not affiliated with BMW.</strong>
+        Drag to orbit, pinch or scroll to zoom.</p>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

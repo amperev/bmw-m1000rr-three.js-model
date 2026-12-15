@@ -9,7 +9,25 @@ Move mesh generation from `src/*.js` into Blender Python run headless, export on
 in the existing viewer. **No viewer feature may be lost.** Done means every item in `HANDOFF.md`
 sections 2–6 still works, checked in headless Chromium.
 
-### Pipeline
+### Direction (decided 2026-12-15, user request)
+The deliverable is now a **static `<model-viewer>` site in `public/`** hosted on Vercel (configurator style, like
+BMW's own), not the three.js viewer. The three.js build in `src/` stays as the geometry source and must keep working.
+See README "The asset pipeline". Status after the first session:
+- Done: `build.sh` pipeline (traced JS geometry → headless bpy 5.3 → glTF-Transform), `public/` site with liveries
+  (KHR_materials_variants), baked Explode clip + Spread slider, 6 camera presets, auto-rotate, hotspots that follow
+  the explode, `vercel.json`, Playwright test `tools/test_site.js` (desktop + mobile, zero errors), Cycles CPU renders.
+- Next (in priority order):
+  1. Re-model assemblies natively in bpy (Sub-D + creases, Mirror, Solidify, Bevel, Booleans; bevelled Bezier curves
+     with variable radius for headers/link pipe/frame spars/swingarm), one module per group (`fairings.py`,
+     `chassis.py`, `engine_exhaust.py`, `wheels_brakes.py`, `cockpit.py`), replacing the imported mesh of the same
+     part name. Start with the known weak spots in HANDOFF §8: engine castings (4), lower panel (5), screen
+     thickness (9), winglet section (8), mirrors/levers (10), drilled discs.
+  2. Bake livery textures in Blender at 4k for the variants; tyre tread normal map (bump was lost in export).
+  3. Lights toggle via model-viewer materials API (`led`, `red`, `amber`, `proj` emissive); optional Steer clip.
+  4. Check silhouette IoU (≥ 0.842) after every geometry change, from Blender orthographic renders.
+- Old migration contract below still describes part names, hierarchy and material names; keep them.
+
+### Pipeline (original migration plan)
 - `blender/build_bike.py` run as `blender --background --factory-startup --python blender/build_bike.py -- --out assets/m1000rr.glb`
   (or the `bpy` PyPI module if a matching Python is available). Never depend on a GUI or a running Blender.
 - Check Blender 4.x API names against current docs before using them (Principled BSDF socket names
