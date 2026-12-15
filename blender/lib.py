@@ -285,3 +285,29 @@ def uv_side():
         x, y = co.x, co.z                        # Blender (x, -z, y): glTF y is Blender z
         return ((x - X0) / (X1 - X0), 1 - (y - Y0) / (Y1 - Y0))
     return f
+
+
+def sweep(name, pts, section, material, seg=60, ring=32, side=(0, 0, 1), caps=True):
+    """Superellipse section swept along a Catmull-Rom path (glTF points). section(t) -> (a, b, n): half-size along
+    `side`, half-size along the in-plane normal, exponent. Frame spars, swingarm beams, cross members."""
+    from front import catmull
+    Q = catmull(pts, seg)
+    sdv = Vector(side).normalized()
+    bm = bmesh.new(); rings = []
+    for i, q in enumerate(Q):
+        T = (Q[min(i + 1, seg - 1)] - Q[max(i - 1, 0)]).normalized()
+        S = (sdv - T * sdv.dot(T)).normalized(); N = T.cross(S).normalized()
+        a, b, n = section(i / (seg - 1)); e = 2 / n
+        rr = []
+        for j in range(ring):
+            t = j / ring * math.tau; c, s = math.cos(t), math.sin(t)
+            u = math.copysign(abs(c) ** e, c); v = math.copysign(abs(s) ** e, s)
+            rr.append(bm.verts.new(gl(tuple(q + S * (u * a) + N * (v * b)))))
+        rings.append(rr)
+    for A, B in zip(rings, rings[1:]):
+        for j in range(ring):
+            bm.faces.new((A[j], A[(j + 1) % ring], B[(j + 1) % ring], B[j]))
+    if caps:
+        bm.faces.new(rings[0][::-1]); bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return smooth(from_bmesh(name, bm, material), 45)

@@ -9,9 +9,9 @@ import os, sys, json, argparse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import materials, explode, render
-import engine_exhaust, wheels_brakes, front, fairings
+import engine_exhaust, wheels_brakes, front, fairings, chassis
 
-NATIVE = {'exhaust': engine_exhaust.build, 'engine': engine_exhaust.build_engine, 'wheels': wheels_brakes.build, 'front': front.build, 'nose': fairings.build_nose, 'panels': fairings.build_panels}   # native bpy modules, each replaces the imported meshes of its parts
+NATIVE = {'exhaust': engine_exhaust.build, 'engine': engine_exhaust.build_engine, 'wheels': wheels_brakes.build, 'front': front.build, 'nose': fairings.build_nose, 'panels': fairings.build_panels, 'chassis': chassis.build}   # native bpy modules, each replaces the imported meshes of its parts
 
 
 def args():
