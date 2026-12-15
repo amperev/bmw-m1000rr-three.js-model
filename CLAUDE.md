@@ -1,0 +1,83 @@
+# CLAUDE.md: project rules
+
+Fan-made, procedural model of the **2025 BMW M 1000 RR** with a three.js viewer and an animated exploded
+view. Read `HANDOFF.md` first: it is the feature inventory the viewer must keep.
+
+## Current task: migrate geometry to headless Blender + .glb
+
+Move mesh generation from `src/*.js` into Blender Python run headless, export one `.glb`, and load it
+in the existing viewer. **No viewer feature may be lost.** Done means every item in `HANDOFF.md`
+sections 2–6 still works, checked in headless Chromium.
+
+### Pipeline
+- `blender/build_bike.py` run as `blender --background --factory-startup --python blender/build_bike.py -- --out assets/m1000rr.glb`
+  (or the `bpy` PyPI module if a matching Python is available). Never depend on a GUI or a running Blender.
+- Check Blender 4.x API names against current docs before using them (Principled BSDF socket names
+  such as `Coat Weight`, `Transmission Weight`; `shade_smooth_by_angle` / auto-smooth changes in 4.1+).
+- Port dimensions from `src/dims.js` and the traced outlines from `src/surface.js`, `src/bodywork.js`,
+  etc. into a shared `data/` JSON (or Python module) so both sides use the same numbers.
+- Export with `bpy.ops.export_scene.gltf(export_format='GLB', export_yup=True, export_apply=True, export_extras=True)`.
+  Units: metres. Blender is Z-up; the glTF exporter converts to Y-up. After export the bike must sit in
+  three.js exactly where it does now: bike-local x forward from the rear axle, y up, **+z = rider's right
+  (exhaust side)**, root at world x = −0.72. Verify with `tools/capture.js photo` + `tools/silhouette.py`.
+- Keep the procedural JS build working until the `.glb` path reaches parity; then switch `main.js` to
+  `GLTFLoader` (add Draco or meshopt compression if the file exceeds ~15 MB).
+
+### Contract between the .glb and the viewer
+- Node names = part names in `HANDOFF.md` §5 (`nose`, `screen`, `wingR`, `wingL`, … `rcal`), one node per
+  exploded assembly, each with its origin at the assembled position.
+- Hierarchy: `BIKE` → parts; front end under `steer` → `steerIn` (`fork`, `fender`, `fwheel`, `fcalR`, `fcalL`)
+  with the steering pivot `S0` and axis `DIR` preserved, so the Steer slider still works.
+- Store explode offset, delay and label (text, anchor, normal, exploded-only) as glTF extras on each part
+  node (custom properties in Blender) or in a sidecar `parts.json`; the viewer must read them, not hard-code new ones.
+- Material names = keys of `M` in `src/materials.js` (`paint`, `body`, `carbon`, `shell`, `ti`, `glass`, …).
+  The viewer keeps owning: livery swaps (fair/body textures, metalness/roughness, `shell` colour), Lights
+  (`led`, `red`, `amber`, `proj` emissive, beam), and may replace imported materials by name.
+- Livery textures are painted in UV space: keep fairing UVs in the (s, y) layout described in `src/surface.js`
+  (`FS = 1.25`, `FY0 = 0.25`, `FY1 = 1.15`) and tank/tail UVs in side-view (x, y) space (`X0..X1`, `Y0..Y1` in `src/core.js`),
+  or bake new textures and switch them per livery (KHR_materials_variants is acceptable).
+- Vertex colours used by `paint` (inner-face darkening), `glass` (black frit) and `ti` (heat tint) must survive export
+  (or be replaced by textures with the same look).
+- Scene objects `floor` and `blob`, lights, RoomEnvironment and the camera stay in the viewer, not in the .glb.
+
+## Standing rules
+- Geometry: no raw boxes, cylinders, spheres or tori. Use lofts/skins over curves, sweeps along splines
+  (exhaust headers, swingarm, frame spars, brake lines, subframe), lathe/screw profiles (fork tubes, rims,
+  tyres, silencer end caps, covers, bolts) and Bezier-filleted extrusions. In Blender, primitives may only
+  be starting points that are fully reshaped (bevel, curve, modifiers applied).
+- Rendering: three.js `RoomEnvironment` via `PMREMGenerator`, `MeshPhysicalMaterial` with `clearcoat: 1.0`
+  on paint, carbon and lacquered parts, ACES tone mapping, soft shadows.
+- Accuracy: dimensions come from `refs/MEASUREMENTS.md`. Any geometric change must be checked with
+  `tools/capture.js` (ortho + photo + mask) and `tools/silhouette.py`; silhouette IoU against P90572599
+  must not drop below **0.842**. Record findings in `review/DIFF.md`, captures in `review/`.
+- UI: keep every control, id, ARIA state, keyboard focus style, reduced-motion behaviour, label overlap
+  logic, mobile layout (<700px) and the `window.__bike` / `window.__capture` hooks used by `tools/`.
+- Content: no BMW roundel, M logo lettering, "RR" lettering, sponsor text or race numbers; plain M-colour
+  stripes are fine. Keep "Not affiliated with BMW" on the page.
+- Reference photos are BMW press images: download with `refs/fetch_refs.sh` into `refs/photos/` (git-ignored).
+  Never commit them or embed them in the page; the repo is public.
+- Don't break the build for SwiftShader: test in headless Chromium (Playwright) with
+  `--use-angle=swiftshader --enable-unsafe-swiftshader`; zero page errors is a requirement.
+
+## Commands
+```bash
+python3 -m http.server 8000                          # view
+cd tools && npm install                              # three 0.160.0 + playwright
+bash refs/fetch_refs.sh                              # reference photos (local only)
+node tools/capture.js ortho review/current           # also: photo, mask, views, explode
+python3 tools/silhouette.py refs/photos/side-right-1600.jpg review/current/mask-right.png review/current/silhouette-right.png
+```
+`tools/capture.js` serves the repo over HTTP and maps the jsDelivr three.js URLs to `tools/node_modules/three`.
+
+## Environment notes (cloud container)
+- Chromium + Playwright are preinstalled; don't run `playwright install`.
+- Network is allowlisted: PyPI, npm, GitHub, Ubuntu archives, jsDelivr-mapped locally. `download.blender.org`
+  may be blocked; options are the Ubuntu `blender` package (check its version is ≥ 4.0) or the `bpy`
+  wheel from PyPI (needs the Python version that wheel targets). Ask before adding hosts.
+- Suggested plugins for the new session (the user enables them with `/plugin`): `playwright@claude-plugins-official`
+  (drive the viewer UI), `context7@claude-plugins-official` (current bpy / three.js docs),
+  `frontend-design@claude-plugins-official` (UI refactors).
+
+## Git
+- Commit to a branch and push; keep commits focused. Don't commit `node_modules`, `refs/photos/`, or
+  generated `.blend` files; commit the exported `.glb` only if it is under ~25 MB (otherwise use a release asset).
