@@ -1,10 +1,9 @@
 // Playwright check of the static site in public/: desktop + mobile, zero console/page errors.
 //   node tools/test_site.js review/site
-// Serves public/ locally and maps the model-viewer CDN URL to tools/node_modules/@google/model-viewer.
+// Serves public/ as a static root, exactly what Vercel serves (vercel.json outputDirectory).
 const { chromium, devices } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const PUB = path.resolve(__dirname, '../public'), out = path.resolve(process.argv[2] || path.join(__dirname, '../review/site'));
-const MV = path.join(__dirname, 'node_modules/@google/model-viewer/dist/model-viewer.min.js');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary', '.json': 'application/json', '.wasm': 'application/wasm' };
 fs.mkdirSync(out, { recursive: true });
 const server = http.createServer((req, res) => {
@@ -21,7 +20,10 @@ server.listen(0, async () => {
     const ctx = await browser.newContext(opts), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push('pageerror: ' + e.message));
     page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-    await page.route('https://cdn.jsdelivr.net/npm/@google/model-viewer@*/**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(MV) }));
+    // everything but the web font must come from the deploy itself (as on Vercel)
+    page.on('request', r => { const u = new URL(r.url()); if (u.hostname !== 'localhost' && !/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname) && !u.protocol.startsWith('data') && !u.protocol.startsWith('blob')) errors.push('external request: ' + r.url()); });
+    page.on('requestfailed', r => { if (new URL(r.url()).hostname === 'localhost') errors.push('failed: ' + r.url()); });
+    page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url()}`); });
     await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
     await page.route('https://fonts.gstatic.com/**', r => r.abort());
     const t0 = Date.now();

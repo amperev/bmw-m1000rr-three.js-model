@@ -155,7 +155,14 @@ mv.addEventListener('load', async () => {
   statusEl.remove();
   mv.classList.add('ready');
 });
-go('front34', true);
+// if the viewer library never registers (blocked script, very old browser), say so instead of a blank stage
+setTimeout(() => {
+  if (!customElements.get('model-viewer') && document.getElementById('status')) {
+    statusEl.textContent = 'The 3D viewer could not start in this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.';
+    statusEl.classList.add('err');
+  }
+}, 12000);
+customElements.whenDefined('model-viewer').then(() => go('front34', true));
 if (reduce) setSpin(false);
 // test / debug hook
 window.__mv = { mv, go, setExplode, get E() { return E; } };
