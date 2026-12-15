@@ -42,8 +42,13 @@ src/*.js (traced procedural geometry) --tools/export_glb.js--> build/raw/raw.glb
      caps, fins, covers and throttle bodies (`engine`)
    - `blender/wheels_brakes.py`: tyres, carbon rims, split 5-spoke carbon spokes, Boolean-drilled 320/220 mm discs,
      carriers, bobbins, sprocket (`fwheel`, `rwheel`)
+   - `blender/front.py`: fork, clip-ons, levers, carbon fender, radial calipers, NACA-section M winglets
+   - `blender/surface.py` + `blender/fairings.py`: the traced fairing surface ported from `src/surface.js`; nose with
+     angular headlights, side and lower panels, belly pan, tank, seat, tail, plate, hugger
+   - `blender/chassis.py`: frame spars and swingarm swept along splines, shock, subframe, rearsets, chain
+   - `blender/cockpit.py`: windscreen with 3 mm Solidify thickness and frit, mirrors, landscape TFT dash
    - `blender/lib.py`: the shared modelling kit. `--native none` builds the pure imported model for comparison.
-3. `tools/finalize.mjs` adds the livery variants, converts textures to WebP and Draco-compresses (64 MB → ~2.8 MB).
+3. `tools/finalize.mjs` adds the livery variants, converts textures to WebP and Draco-compresses (64 MB → ~1.2 MB).
 
 ```bash
 pip install bpy==5.3.1          # Python 3.13; or apt/official Blender >= 4.2

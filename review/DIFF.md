@@ -61,9 +61,25 @@ Masks rendered by `blender/build_and_export.py --mask` (Cycles, P90572599 framin
 | Imported procedural model (`--native none`) | 0.8424 | matches the three.js figure (0.842) |
 | + native exhaust and wheels, first pass | 0.8413 | spokes ~12 mm narrow (Bevel cuts in), pre-silencer Sub-D shrank, upper chamber too low |
 | spokes pre-inflated 5.8 mm, box creases 1.0 at the floor and ends, upper chamber to y 0.278, floor to 0.121 | 0.8436 | pre-silencer now covers the photo's box and chamber better than before |
-| + native engine, slab outlines pre-inflated by 0.85 x bevel | **0.8438** | remaining losses are 1–2 px rings at the front tyre edge |
+| + native engine, slab outlines pre-inflated by 0.85 x bevel | 0.8438 | remaining losses are 1–2 px rings at the front tyre edge |
+| + native front end (fork, carbon fender, calipers, winglets) | 0.8444 | winglet chord enlarged to the photo's wide carbon blade |
+| + native nose (ported fairing surface, angular headlights, black intake) | 0.8444 | |
+| + native panels (side, lower, belly, tank, seat, tail, plate, hugger) | 0.8445 | |
+| + native chassis (frame spars, swingarm, shock, subframe, rearsets, chain) | 0.8445 | |
+| + native cockpit (3 mm screen, mirrors, TFT dash): **every assembly native** | **0.8446** | |
 
-`tools/silhouette.py` (the project's reference tool, photo resolution): imported **0.843** → native **0.845**.
+`tools/silhouette.py` (the project's reference tool, photo resolution): imported **0.843** → fully native **0.846**.
 Silhouette diff: `review/blender/silhouette-native.png`.
 
 Fixed on the way: rear brake hose ran along the floor (src/wheels.js), now under the swingarm.
+
+### Session 3: front-end look against P90572495 / P90572593 / P90572501
+- Headlights were two round projector pods per side (read as robot eyes). Now one slim angular lens per side sloping
+  down to the intake, a single small projector and a light guide along the lower edge hooking up at the outer end.
+- Mirrors were white (`shell`, follows the livery) and read oversized; the press photos show black housings on every
+  livery, so they are `gloss` now (variant mappings 9 → 7).
+- TFT dash was portrait (152 mm up the face, taller than its housing) in the JS source; now landscape 152 × 89 mm with
+  the texture the right way up.
+- Carbon (fender, winglets) still reads mid-grey under the studio floor reflections; the base is near-black
+  (weave 0.066 × tint 0.30), which matches the daylight photo.
+- Still open: lower panel reads boxy from the front 3/4; headlights could be ~10% larger; tyre tread normal map.

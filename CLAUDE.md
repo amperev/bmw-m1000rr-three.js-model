@@ -21,14 +21,11 @@ See README "The asset pipeline". Status after the first session:
   the imported meshes. Silhouette IoU from Blender masks (`--mask`, Cycles; Workbench/EEVEE need a GPU): 0.8424 imported
   → **0.8438** native. Blender's Bevel cuts into an outline where three.js extrude bevels grow it: pre-inflate traced
   outlines (`wheels_brakes.inflate`) or the silhouette shrinks.
+- Session 3: every exploded assembly is native: `front.py` (fork, fender, calipers, winglets), `surface.py` (port of
+  `surface.js`), `fairings.py` (nose, panels, tank, seat, tail), `chassis.py`, `cockpit.py` (screen with Solidify,
+  mirrors, landscape TFT). IoU **0.8446** (`silhouette.py` 0.846). Published glb 1.21 MB. See review/DIFF.md.
 - Next (in priority order):
-  1. Continue native modules: `fairings.py` (nose, side/lower panels, winglet aerofoil, screen with thickness),
-     `chassis.py` (frame spars and swingarm as bevelled curves, shock, subframe), `cockpit.py` (mirrors, levers, dash),
-     front calipers. Re-model assemblies natively in bpy (Sub-D + creases, Mirror, Solidify, Bevel, Booleans; bevelled Bezier curves
-     with variable radius for headers/link pipe/frame spars/swingarm), one module per group (`fairings.py`,
-     `chassis.py`, `engine_exhaust.py`, `wheels_brakes.py`, `cockpit.py`), replacing the imported mesh of the same
-     part name. Start with the known weak spots in HANDOFF §8: engine castings (4), lower panel (5), screen
-     thickness (9), winglet section (8), mirrors/levers (10), drilled discs.
+  1. Refine the weak spots left in review/DIFF.md (lower panel from the front 3/4, headlight size), front calipers detail.
   2. Bake livery textures in Blender at 4k for the variants; tyre tread normal map (bump was lost in export).
   3. Lights toggle via model-viewer materials API (`led`, `red`, `amber`, `proj` emissive); optional Steer clip.
   4. Check silhouette IoU (≥ 0.842) after every geometry change, from Blender orthographic renders.

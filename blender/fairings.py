@@ -35,15 +35,20 @@ def nose():
     grill = [(0.0, 0.742), (0.022, 0.748), (0.034, 0.79), (0.038, 0.842), (0.022, 0.872), (0.0, 0.876)]
     o.append(pskin('grill', sym(grill), 'hole', off=0.0032, depth=0.0008, bev=0.0008, r=0.008, color=False))   # deep black ram-air duct
     for sd in (1, -1):
-        surround = [(0.064, 0.733, 0.005), (0.077, 0.701, 0.006), (0.184, 0.697, 0.008), (0.207, 0.729, 0.008), (0.2, 0.771, 0.008), (0.163, 0.777, 0.006), (0.082, 0.757, 0.006)]
-        lens = [(0.071, 0.724, 0.005), (0.084, 0.707, 0.006), (0.18, 0.703, 0.008), (0.2, 0.728, 0.008), (0.194, 0.763, 0.008), (0.16, 0.768, 0.006), (0.09, 0.749, 0.006)]
+        # slim angular eye sloping down towards the intake (press photos P90572495/P90572593): one small projector
+        # and a light guide along the lower edge that hooks up at the outer end, not two round projector pods
+        surround = [(0.062, 0.704, 0.005), (0.08, 0.692, 0.006), (0.152, 0.702, 0.012), (0.206, 0.727, 0.008), (0.214, 0.77, 0.006),
+                    (0.19, 0.784, 0.006), (0.126, 0.766, 0.012), (0.071, 0.743, 0.005)]
+        lens = [(0.07, 0.708, 0.004), (0.085, 0.699, 0.005), (0.15, 0.709, 0.01), (0.199, 0.732, 0.007), (0.206, 0.766, 0.005),
+                (0.188, 0.776, 0.005), (0.13, 0.758, 0.01), (0.08, 0.736, 0.004)]
         o.append(pskin(f'hlSurround{sd}', side(surround, sd), 'gloss', off=0.001, depth=0.001, bev=0.0015, color=False))
         o.append(pskin(f'hlLens{sd}', side(lens, sd), 'steel', off=0.0035, depth=0.0015, bev=0.002, color=False))
-        for cs, cy, cr in ((0.158, 0.736, 0.017), (0.112, 0.73, 0.0105)):
-            o.append(pskin(f'projRing{sd}{cs}', side(circle(cs, cy, cr + 0.003), sd), 'dark', off=0.0052, depth=0.001, bev=0.001, r=0, color=False))
-            o.append(pskin(f'proj{sd}{cs}', side(circle(cs, cy, cr), sd), 'proj', off=0.0068, depth=0.001, bev=0.0015, r=0, color=False))
-        o.append(pskin(f'drl{sd}', side(band([(0.092, 0.752), (0.13, 0.762), (0.165, 0.768), (0.19, 0.762)], 0.0052), sd), 'led', off=0.0062, depth=0.0008, bev=0.0012, r=0.002, color=False))
-        o.append(pskin(f'ledLow{sd}', side(band([(0.088, 0.714), (0.14, 0.71), (0.178, 0.709), (0.195, 0.726)], 0.0038), sd), 'led', off=0.0062, depth=0.0008, bev=0.0012, r=0.002, color=False))
+        proj = [(0.147, 0.733, 0.005), (0.182, 0.744, 0.005), (0.182, 0.762, 0.005), (0.147, 0.752, 0.005)]
+        ring = [(0.143, 0.729, 0.007), (0.186, 0.741, 0.007), (0.186, 0.766, 0.007), (0.143, 0.756, 0.007)]
+        o.append(pskin(f'projRing{sd}', side(ring, sd), 'dark', off=0.0052, depth=0.001, bev=0.001, color=False))
+        o.append(pskin(f'proj{sd}', side(proj, sd), 'proj', off=0.0068, depth=0.001, bev=0.0012, color=False))
+        o.append(pskin(f'drl{sd}', side(band([(0.08, 0.708), (0.115, 0.709), (0.152, 0.716), (0.186, 0.733), (0.198, 0.75), (0.2, 0.765)], 0.0045), sd),
+                       'led', off=0.0062, depth=0.0008, bev=0.0012, r=0.002, color=False))
         p, n = onF(1.39, 0.735, sd), onFN(1.39, 0.735, sd)
         o.append(lib.lathe(f'nbolt{sd}', [(0.0, 0.0), (0.006, 0.0), (0.006, 0.001), (0.005, 0.0015), (0.005, 0.004), (0.004, 0.005), (0.0, 0.005)], tuple(p), tuple(n), 'alu', steps=6, sharp=30))
     # inner cowl so the cockpit opening shows dark trim rather than daylight

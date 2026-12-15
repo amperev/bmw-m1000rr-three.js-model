@@ -77,7 +77,7 @@ def mirror(sd):
     base = onF(1.33, 0.99, sd)
     o = [tube(f'stalk{sd}', [tuple(base), (1.29, 1.03, sd * 0.25), (1.245, 1.06, sd * 0.31)], [0.009, 0.008, 0.0075], 'gloss', bevel_res=3)]
     shell = offset(fillet([(-0.07, -0.012), (-0.022, -0.04), (0.068, -0.024), (0.08, 0.02), (0.022, 0.043), (-0.066, 0.018)], 0.016), 0.0068)
-    o.append(_pebble(f'housing{sd}', shell, (1.21, 1.072, sd * 0.38), -0.12, -0.009, 0.031, sd, 'shell', bevel=0.0085))
+    o.append(_pebble(f'housing{sd}', shell, (1.21, 1.072, sd * 0.38), -0.12, -0.009, 0.031, sd, 'gloss', bevel=0.0085))  # black on every livery
     glass = fillet([(-0.062, -0.01), (-0.02, -0.033), (0.06, -0.019), (0.07, 0.017), (0.02, 0.036), (-0.058, 0.015)], 0.012)
     o.append(_pebble(f'glass{sd}', glass, (1.21, 1.072, sd * 0.38), -0.12, -0.0112, -0.0102, sd, 'mirror'))
     return o

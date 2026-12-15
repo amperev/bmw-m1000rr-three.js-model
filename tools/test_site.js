@@ -33,7 +33,7 @@ server.listen(0, async () => {
     console.log(name, 'loaded in', ((Date.now() - t0) / 1000).toFixed(1), 's', JSON.stringify(info));
     await page.click('#spin');                                  // stop auto-rotate for stable shots
     const shot = async (f) => { await page.waitForTimeout(1500); await page.screenshot({ path: path.join(out, `${name}-${f}.png`) }); };
-    await shot('front34');
+    await page.click('[data-view=front34]'); await page.waitForTimeout(1200); await shot('front34');   // re-frame: the turntable stops wherever it was
     await page.click('[data-variant=Blackstorm]'); await shot('blackstorm');
     await page.click('[data-variant="Light white"]');
     await page.click('[data-view=side]'); await shot('side');
