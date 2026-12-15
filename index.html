@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMW M 1000 RR in 3D</title>
+<meta name="claude:search" content="An interactive 3D model of the 2025 BMW M 1000 RR superbike, built procedurally in three.js from outlines measured on the official studio photos and shown in a dark photo studio. Orbit and zoom, jump between side, front, rear, top and cockpit views, switch between Light White and Blackstorm liveries, turn the bars and switch on the LED lights. An exploded-view animation pulls the bike apart into about thirty assemblies (nose fairing, screen, carbon winglets, side panels, tank cover, airbox, seat, tail, wheels, brakes, fork, frame, swingarm, shock, radiator, engine, headers and titanium silencer) and puts it back together, with a slider to scrub and part labels. Works like a motorcycle configurator, parts diagram or 3D product viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0e11;--ink:#eef0f3;--mute:#9ba1a9;--line:rgba(255,255,255,.15);--lb:#1d8ed8;--db:#262f6b;--red:#d8232d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Saira Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+#stage{position:relative;height:min(94vh,960px);min-height:560px;overflow:hidden;background:var(--bg)}
+#view{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}
+.hud{position:absolute;left:max(4vw,16px);top:clamp(14px,3vw,30px);pointer-events:none;max-width:min(560px,80vw)}
+h1{font-weight:700;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0}
+.hud p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.m{display:flex;width:96px;height:5px;margin-top:12px}.m i{flex:1}
+.m i:nth-child(1){background:var(--lb)}.m i:nth-child(2){background:var(--db)}.m i:nth-child(3){background:var(--red)}
+#status{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;text-align:center;padding:0 24px}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap;opacity:0;transition:opacity .25s}
+.tag i{width:9px;height:9px;flex:none;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(216,35,45,.6)}
+.tag span{background:rgba(9,10,12,.82);border:1px solid var(--line);padding:2px 9px;border-radius:6px}
+.dock{position:absolute;left:0;right:0;bottom:0;padding:28px max(4vw,16px) 16px;display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;background:linear-gradient(rgba(8,9,11,0),rgba(8,9,11,.9) 45%)}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grp>span{color:var(--mute);font-size:14px;margin-right:4px}
+button{font:inherit;font-size:15px;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:hover{background:rgba(255,255,255,.13)}
+button[aria-pressed=true]{background:var(--ink);color:#0d0e11;border-color:var(--ink)}
+#explode{border-color:rgba(216,35,45,.75)}
+#explode[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--lb);outline-offset:2px}
+button b{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
+label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+input[type=range]{width:130px;height:44px;accent-color:var(--red)}
+.specs{padding:clamp(28px,4vw,56px) max(4vw,16px);border-top:1px solid var(--line)}
+.specs>div{max-width:1240px;margin:0 auto}
+.specs h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 22px;font-weight:700}
+.specs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 28px}
+.specs b{display:block;font-size:clamp(34px,4.4vw,48px);line-height:1.05;font-weight:700}
+.specs b small{font-size:.42em;color:var(--mute);font-weight:500;margin-left:5px}
+.specs li span{color:var(--mute);font-size:15px}
+.specs li:first-child b{color:var(--red)}
+.note{margin:26px 0 0;color:var(--mute);font-size:14px;max-width:72ch}
+@media (max-width:700px){#stage{height:auto;min-height:0}#view{position:relative;height:min(62vh,540px);min-height:340px}.dock{position:static;padding-top:8px;gap:8px 14px;background:none}.grp>span{width:100%}input[type=range]{width:120px}}
+@media (prefers-reduced-motion:reduce){.tag{transition:none}}
+</style>
+</head>
+<body>
+<section id="stage" aria-label="3D model viewer">
+  <div id="view">
+  <canvas id="c" tabindex="0" aria-label="3D model of the BMW M 1000 RR. Drag to orbit, scroll or pinch to zoom."></canvas>
+  <div id="tags"></div>
+  <header class="hud">
+    <h1>M 1000 RR</h1>
+    <p>Procedural three.js study of the 2025 bike. Drag to orbit, scroll or pinch to zoom.</p>
+    <div class="m"><i></i><i></i><i></i></div>
+  </header>
+  <div id="status">Loading three.js…</div>
+  </div>
+  <nav class="dock" aria-label="Viewer controls">
+    <div class="grp" id="liv"><span>Livery</span>
+      <button data-liv="white" aria-pressed="true"><b style="background:#eceef0"></b>Light white</button>
+      <button data-liv="black" aria-pressed="false"><b style="background:#1b1d22"></b>Blackstorm</button>
+    </div>
+    <div class="grp" id="views"><span>View</span>
+      <button data-view="front34" aria-pressed="true">Front ¾</button>
+      <button data-view="side" aria-pressed="false">Side</button>
+      <button data-view="rear34" aria-pressed="false">Rear ¾</button>
+      <button data-view="front" aria-pressed="false">Front</button>
+      <button data-view="top" aria-pressed="false">Top</button>
+      <button data-view="cockpit" aria-pressed="false">Cockpit</button>
+    </div>
+    <div class="grp"><span>Exploded view</span>
+      <button id="explode" aria-pressed="false">Explode</button>
+      <label for="spread">Spread <input id="spread" type="range" min="0" max="100" value="0" step="1"></label>
+    </div>
+    <div class="grp"><span>Show</span>
+      <button id="spin" aria-pressed="true">Spin</button>
+      <button id="lbl" aria-pressed="false">Labels</button>
+      <button id="lights" aria-pressed="false">Lights</button>
+      <label for="steer">Steer <input id="steer" type="range" min="-28" max="28" value="0" step="1"></label>
+    </div>
+  </nav>
+</section>
+
+<section class="specs">
+  <div>
+    <h2>The 2025 homologation superbike: 218 hp from a litre</h2>
+    <ul>
+      <li><b>218<small>hp</small></b><span>160 kW, up 6 hp for 2025</span></li>
+      <li><b>999<small>cc</small></b><span>inline-four with ShiftCam</span></li>
+      <li><b>314<small>km/h</small></b><span>top speed</span></li>
+      <li><b>1,458<small>mm</small></b><span>wheelbase</span></li>
+      <li><b>66.3<small>°</small></b><span>steering head angle, 100.8 mm trail</span></li>
+      <li><b>~194<small>kg</small></b><span>ready to ride, full tank</span></li>
+    </ul>
+    <p class="note">Figures from BMW Motorrad's 2025 announcement and technical data, rounded. The 3D bike is a fan-made study built procedurally in your browser from lofts, spline sweeps and lathed profiles (no downloaded mesh). Its outlines were traced from the official studio side views at the published wheelbase, so proportions are close but not exact, and the exploded layout is illustrative rather than a factory parts diagram. Logos and sponsor graphics are left off. Not affiliated with BMW.</p>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+const statusEl = document.getElementById('status');
+try {
+  const { start } = await import('./src/main.js');
+  statusEl.textContent = 'Building the bike…';
+  await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+  try {
+    start({ stage: document.getElementById('view'), canvas: document.getElementById('c'), tagsEl: document.getElementById('tags'), statusEl });
+  } catch (e) { statusEl.textContent = 'This browser could not start WebGL, which the 3D model needs.'; console.error(e); }
+} catch (e) {
+  statusEl.textContent = 'The 3D library could not load. Check the connection and reload the page.';
+  console.error(e);
+}
+</script>
+</body>
+</html>

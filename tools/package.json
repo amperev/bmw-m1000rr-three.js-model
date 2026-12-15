@@ -1,0 +1,10 @@
+{
+  "name": "m1000rr-tools",
+  "private": true,
+  "description": "Headless review tools: orthographic/perspective captures and photo overlays",
+  "scripts": {
+    "ortho": "node capture.js ortho ../review/current",
+    "views": "node capture.js views ../review/current"
+  },
+  "devDependencies": { "three": "0.160.0", "playwright": "^1.40.0" }
+}

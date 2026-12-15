@@ -1,0 +1,5 @@
+node_modules/
+tools/node_modules
+# BMW press photos are downloaded locally by refs/fetch_refs.sh and not redistributed
+refs/photos/
+review/**/compare-*.jpg
