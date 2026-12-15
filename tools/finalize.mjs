@@ -20,6 +20,8 @@ const root = doc.getRoot();
 // Blender suffixes duplicate names (.001); restore the M keys
 for (const m of root.listMaterials()) m.setName(m.getName().replace(/\.\d+$/, ''));
 await doc.transform(dedup());
+// carbon: dark lacquered weave (same tint as blender/materials.py CARBON_TINT), dielectric
+for (const m of root.listMaterials()) if (/^carbon/.test(m.getName())) m.setBaseColorFactor([0.30, 0.31, 0.34, 1]).setMetallicFactor(0).setRoughnessFactor(0.42);
 
 const png = (f) => fs.readFileSync(path.join(rawDir, f));
 const mat = (n) => root.listMaterials().find(m => m.getName() === n);

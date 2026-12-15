@@ -33,6 +33,23 @@ def wire_vertex_colour(mat, bsdf):
     nt.links.new(mix.outputs['Result'], base)
 
 
+CARBON_TINT = (0.30, 0.31, 0.34)   # real lacquered carbon reads near-black with a faint weave
+
+
+def darken_carbon(mat, b):
+    """Multiply the weave texture by a dark tint (exported as baseColorFactor) and make it a dielectric."""
+    nt = mat.node_tree
+    base = b.inputs['Base Color']
+    if base.is_linked and base.links[0].from_node.type == 'TEX_IMAGE':
+        src = base.links[0].from_socket
+        mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1.0
+        nt.links.new(src, mix.inputs['A']); mix.inputs['B'].default_value = (*CARBON_TINT, 1.0)
+        nt.links.new(mix.outputs['Result'], base)
+    b.inputs['Metallic'].default_value = 0.0
+    b.inputs['Roughness'].default_value = 0.42
+
+
 def tidy():
     for mat in bpy.data.materials:
         b = bsdf_of(mat)
@@ -41,6 +58,8 @@ def tidy():
         name = mat.name.split('.')[0]
         if name in VERTEX_COLOURED:
             wire_vertex_colour(mat, b)
+        if name in ('carbon', 'carbonDS'):
+            darken_carbon(mat, b)
         if name in COAT:
             b.inputs['Coat Weight'].default_value = 1.0
             b.inputs['Coat Roughness'].default_value = 0.03 if name in ('paint', 'body', 'shell', 'lens') else 0.12

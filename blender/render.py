@@ -15,6 +15,7 @@ def setup(samples=24):
     sc.cycles.max_bounces = 6
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = -0.7          # studio key is strong; keeps black tyres and carbon black
     sc.render.film_transparent = False
     world = bpy.data.worlds.new('studio'); sc.world = world
     world.use_nodes = True
